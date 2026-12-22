@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { clearCategories, closeCache, waitForCache } from '../cache/cache.js';
 import { pool } from './pool.js';
 
 // Demo logins only. These passwords are public, so do not use them for real data.
@@ -20,10 +21,13 @@ try {
       [user.name, user.email, hash, user.role]
     );
   }
+  await waitForCache();
+  await clearCategories();
   console.log('Demo accounts ready.');
 } catch (err) {
   console.error('Seeding failed:', err.message);
   process.exitCode = 1;
 } finally {
+  closeCache();
   await pool.end();
 }

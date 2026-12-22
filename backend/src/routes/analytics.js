@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { analyticsKey, cached } from '../cache/cache.js';
 import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
 import { userLimiter } from '../middleware/rateLimit.js';
@@ -37,8 +38,9 @@ const CATEGORIES = `
   GROUP BY t.currency, c.name
   ORDER BY total DESC, category`;
 
-router.get('/', async (req, res) => {
-  const owner = [req.user.role === 'admin' ? null : req.user.id];
+// userId is null for the admin view of all data.
+async function loadAnalytics(userId) {
+  const owner = [userId];
   const [monthly, yearly, categories] = await Promise.all(
     [MONTHLY, YEARLY, CATEGORIES].map((sql) => pool.query(sql, owner))
   );
@@ -55,7 +57,13 @@ router.get('/', async (req, res) => {
   addRows('yearly', yearly.rows);
   addRows('categories', categories.rows);
 
-  res.json({ currencies });
+  return { currencies };
+}
+
+router.get('/', async (req, res) => {
+  const userId = req.user.role === 'admin' ? null : req.user.id;
+  const data = await cached(res, analyticsKey(userId), 15 * 60, () => loadAnalytics(userId));
+  res.json(data);
 });
 
 export default router;

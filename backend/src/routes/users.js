@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { clearAnalytics } from '../cache/cache.js';
 import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
 import { adminLimiter } from '../middleware/rateLimit.js';
@@ -48,6 +49,7 @@ router.delete('/:id', async (req, res) => {
   const id = otherUserId(req);
   const result = await pool.query('DELETE FROM users WHERE id = $1', [id]);
   if (!result.rowCount) throw httpError(404, 'User not found');
+  await clearAnalytics(id);
   res.status(204).end();
 });
 

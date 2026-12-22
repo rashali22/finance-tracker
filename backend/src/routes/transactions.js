@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { clearAnalytics } from '../cache/cache.js';
 import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
 import { userLimiter } from '../middleware/rateLimit.js';
@@ -109,6 +110,7 @@ router.post('/', canWrite, async (req, res) => {
     [req.user.id, data.categoryId, data.type, data.amount, data.currency ?? 'INR',
       data.description, data.date]
   );
+  await clearAnalytics(req.user.id);
   res.status(201).json({ transaction: await findTransaction(result.rows[0].id, ownerId(req)) });
 });
 
@@ -120,21 +122,25 @@ router.put('/:id', canWrite, async (req, res) => {
     `UPDATE transactions
      SET category_id = $1, type = $2, amount = $3, currency = COALESCE($4, currency),
          description = $5, date = $6
-     WHERE id = $7 AND ($8::int IS NULL OR user_id = $8)`,
+     WHERE id = $7 AND ($8::int IS NULL OR user_id = $8)
+     RETURNING user_id`,
     [data.categoryId, data.type, data.amount, data.currency, data.description, data.date,
       id, ownerId(req)]
   );
   if (!result.rowCount) throw httpError(404, 'Transaction not found');
+  await clearAnalytics(result.rows[0].user_id);
   res.json({ transaction: await findTransaction(id, ownerId(req)) });
 });
 
 router.delete('/:id', canWrite, async (req, res) => {
   const id = idField(req.params.id, 'Transaction id');
   const result = await pool.query(
-    'DELETE FROM transactions WHERE id = $1 AND ($2::int IS NULL OR user_id = $2)',
+    `DELETE FROM transactions WHERE id = $1 AND ($2::int IS NULL OR user_id = $2)
+     RETURNING user_id`,
     [id, ownerId(req)]
   );
   if (!result.rowCount) throw httpError(404, 'Transaction not found');
+  await clearAnalytics(result.rows[0].user_id);
   res.status(204).end();
 });
 
