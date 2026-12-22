@@ -7,6 +7,11 @@ const formatters = Object.fromEntries(CURRENCIES.map((currency) => [
   new Intl.NumberFormat(LOCALES[currency], { style: 'currency', currency }),
 ]));
 
+// Short form for chart axes, such as 12K.
+export const formatShort = (amount, currency) => new Intl.NumberFormat(LOCALES[currency], {
+  style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1,
+}).format(amount);
+
 export const formatMoney = (amount, currency) => formatters[currency].format(amount);
 
 // Totals and averages for each currency. Currencies are never added together.
