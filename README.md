@@ -2,6 +2,17 @@
 
 A full stack app for recording income and expenses in four currencies, with a dashboard and role based access.
 
+## Live demo
+
+| | Link |
+|---|---|
+| App | https://finance-tracker-drab-nu.vercel.app |
+| API health check | https://finance-tracker-klf1.onrender.com/api/health |
+| API documentation | https://finance-tracker-klf1.onrender.com/api/docs |
+
+The backend runs on a free Render server that sleeps when idle, so the first request can take about a minute. Demo logins are listed under [Demo accounts](#demo-accounts).
+
+
 ## Features
 
 - Register and log in
@@ -50,6 +61,15 @@ npm run dev
 
 Both `migrate` and `seed` are safe to run more than once. `seed` resets the demo passwords and roles, and adds sample data only if it is not there yet.
 
+## Deployment
+
+| Part | Host | Settings |
+|---|---|---|
+| Backend | Render web service | Root `backend`, build `npm install`, start `npm start`. Set the backend variables below, with `CORS_ORIGIN` as the Vercel address |
+| Frontend | Vercel | Root `frontend`, preset Vite. Set `VITE_API_URL` to the Render address |
+
+Do not put `/` at the end of either address.
+
 ## Environment variables
 
 `backend/.env`:
@@ -85,7 +105,9 @@ The sample data covers the last 24 months, mostly in INR.
 
 ## API documentation
 
-With the backend running: http://localhost:4000/api/docs
+Live: https://finance-tracker-klf1.onrender.com/api/docs
+
+Local, with the backend running: http://localhost:4000/api/docs
 
 Log in with `POST /api/auth/login`, press **Authorize** and paste the token.
 
@@ -113,7 +135,7 @@ Things to know before real use:
 - The frontend keeps the token in `localStorage`. A script injected into the page could read it.
 - A role change or deleted account takes full effect only at the next login, or when the token expires.
 - The demo passwords are public. Remove the demo accounts, or change their passwords, before storing real data.
-- Rate limit counts are kept in memory and reset when the server restarts. Behind a proxy, Express also needs `trust proxy` set so that limits apply per visitor.
+- Rate limit counts are kept in memory and reset when the server restarts. Behind a proxy such as Render, Express needs `trust proxy` set so that limits apply per visitor.
 - The API documentation page is public.
 
 ## Rate limits
