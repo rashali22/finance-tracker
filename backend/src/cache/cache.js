@@ -32,7 +32,7 @@ async function safely(action) {
 }
 
 export const CATEGORIES_KEY = 'categories';
-export const analyticsKey = (userId) => (userId === null ? 'analytics:all' : `analytics:user:${userId}`);
+export const analyticsKey = (userId) => (userId === null ? 'analytics:v2:all' : `analytics:v2:user:${userId}`);
 
 // Returns the cached value, or calls load() and caches what it returns.
 export async function cached(res, key, seconds, load) {

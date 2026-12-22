@@ -255,7 +255,7 @@ export const openapi = {
           additionalProperties: object({
             monthly: list(object({ month: string({ example: '2026-01' }), income: number, expense: number })),
             yearly: list(object({ year: string({ example: '2026' }), income: number, expense: number })),
-            categories: list(object({ category: string(), total: number })),
+            categories: list(object({ year: string({ example: '2026' }), category: string(), total: number })),
           }),
         },
       }),

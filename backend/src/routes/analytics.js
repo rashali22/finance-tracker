@@ -31,12 +31,13 @@ const YEARLY = `
   ORDER BY year`;
 
 const CATEGORIES = `
-  SELECT t.currency, c.name AS category, SUM(t.amount)::float8 AS total
+  SELECT t.currency, to_char(t.date, 'YYYY') AS year, c.name AS category,
+         SUM(t.amount)::float8 AS total
   FROM transactions t
   JOIN categories c ON c.id = t.category_id
   WHERE t.type = 'expense' AND ${OWNER}
-  GROUP BY t.currency, c.name
-  ORDER BY total DESC, category`;
+  GROUP BY t.currency, year, c.name
+  ORDER BY year, total DESC, category`;
 
 // userId is null for the admin view of all data.
 async function loadAnalytics(userId) {
