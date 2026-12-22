@@ -1,8 +1,20 @@
-// Temporary Phase 4 check. The API must be running. Run: node check.local.js
+// Temporary Phase 5A check. The API must be running. Run: node check.local.js
 const BASE = 'http://localhost:4000/api';
-const marker = `zzcheck${Date.now()}`;
-const created = [];
+const ACCOUNTS = {
+  admin: ['admin@demo.com', 'Admin@123'],
+  user: ['user@demo.com', 'User@1234'],
+  'read-only': ['readonly@demo.com', 'Read@1234'],
+};
+// Added by the "user" account.
+const AMOUNTS = {
+  INR: { income: 500, expense: 100.25 },
+  USD: { income: 40, expense: 20.5 },
+};
+const MONTH = '1998-01';
+const YEAR = '1998';
+
 const tokens = {};
+const created = [];
 let failures = 0;
 
 async function call(method, path, who, body) {
@@ -15,122 +27,124 @@ async function call(method, path, who, body) {
     body: body && JSON.stringify(body),
   });
   const data = res.status === 204 ? {} : await res.json();
-  // Remember everything that gets created, even by a request that should have failed.
-  if (method === 'POST' && data.transaction) created.push(data.transaction.id);
   return { status: res.status, data };
 }
 
-// Stops the current check with a reason if something is wrong.
-function need(condition, reason) {
-  if (!condition) throw new Error(reason);
-}
-
-function needStatus(res, status, what) {
-  need(res.status === status, `${what}: expected ${status}, got ${res.status} ${res.data.error ?? ''}`);
-}
-
-async function check(name, test) {
-  try {
-    console.log(`PASS  ${name} - ${await test()}`);
-  } catch (err) {
-    failures++;
-    console.log(`FAIL  ${name} - ${err.message}`);
+async function expectStatus(status, method, path, who, body) {
+  const res = await call(method, path, who, body);
+  if (res.status !== status) {
+    throw new Error(`${method} ${path}: expected ${status}, got ${res.status} ${res.data.error ?? ''}`);
   }
+  return res.data;
 }
 
-async function login(who, email, password) {
-  const res = await call('POST', '/auth/login', null, { email, password });
-  needStatus(res, 200, `login ${email}`);
-  tokens[who] = res.data.token;
+const analytics = async (who) => (await expectStatus(200, 'GET', '/analytics', who)).currencies;
+
+const round = (n) => Math.round(n * 100) / 100;
+
+// The numbers the test data should change, for one currency. Missing means 0.
+function totals(currencies, currency) {
+  const data = currencies[currency];
+  const month = data?.monthly.find((r) => r.month === MONTH);
+  const year = data?.yearly.find((r) => r.year === YEAR);
+  const food = data?.categories.find((r) => r.category === 'Food');
+  return {
+    'monthly income': month?.income ?? 0,
+    'monthly expense': month?.expense ?? 0,
+    'yearly income': year?.income ?? 0,
+    'yearly expense': year?.expense ?? 0,
+    'category Food': food?.total ?? 0,
+  };
 }
 
-async function add(who, fields) {
-  const res = await call('POST', '/transactions', who, fields);
-  needStatus(res, 201, 'creating test data');
-  return res.data.transaction;
+const added = ({ income, expense }) => ({
+  'monthly income': income,
+  'monthly expense': expense,
+  'yearly income': income,
+  'yearly expense': expense,
+  'category Food': expense,
+});
+
+// Prints expected and actual for every number and returns how many differ.
+function compare(before, after) {
+  let wrong = 0;
+  for (const [currency, amounts] of Object.entries(AMOUNTS)) {
+    const start = totals(before, currency);
+    const end = totals(after, currency);
+    for (const [label, amount] of Object.entries(added(amounts))) {
+      const expected = round(start[label] + amount);
+      const actual = round(end[label]);
+      if (expected !== actual) wrong++;
+      console.log(`      ${currency} ${label.padEnd(16)} before ${start[label]}, added ${amount}, expected ${expected}, actual ${actual}`);
+    }
+  }
+  return wrong;
+}
+
+function report(ok, name, reason) {
+  if (!ok) failures++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} - ${reason}\n`);
 }
 
 async function run() {
-  await login('admin', 'admin@demo.com', 'Admin@123');
-  await login('user', 'user@demo.com', 'User@1234');
-  await login('readonly', 'readonly@demo.com', 'Read@1234');
+  for (const [who, [email, password]] of Object.entries(ACCOUNTS)) {
+    tokens[who] = (await expectStatus(200, 'POST', '/auth/login', null, { email, password })).token;
+  }
 
-  const list = await call('GET', '/categories', 'user');
-  needStatus(list, 200, 'categories');
-  const categoryId = (name) => list.data.categories.find((c) => c.name === name).id;
-  const food = categoryId('Food');
-  const transport = categoryId('Transport');
-  const salary = categoryId('Salary');
+  const { categories } = await expectStatus(200, 'GET', '/categories', 'user');
+  const id = (name) => categories.find((c) => c.name === name).id;
 
-  const expense = (fields) => ({
-    type: 'expense', category_id: food, amount: 100, date: '2001-01-10',
-    description: `${marker} lunch`, ...fields,
-  });
+  const before = {};
+  for (const who of Object.keys(ACCOUNTS)) before[who] = await analytics(who);
 
-  const lunch = await add('user', expense());
-  const taxi = await add('user', expense({
-    category_id: transport, date: '2001-02-10', description: `${marker} taxi`,
-  }));
-  const pay = await add('user', {
-    type: 'income', category_id: salary, amount: 500, date: '2001-03-10',
-    description: `${marker} pay`,
-  });
+  for (const [currency, { income, expense }] of Object.entries(AMOUNTS)) {
+    for (const [type, category, amount] of [['income', 'Salary', income], ['expense', 'Food', expense]]) {
+      const data = await expectStatus(201, 'POST', '/transactions', 'user', {
+        type, category_id: id(category), amount, currency,
+        date: `${MONTH}-15`, description: 'phase 5A check',
+      });
+      created.push(data.transaction.id);
+    }
+  }
 
-  await check('1. read-only gets 403 on add, edit and delete', async () => {
-    needStatus(await call('POST', '/transactions', 'readonly', expense()), 403, 'add');
-    needStatus(await call('PUT', `/transactions/${lunch.id}`, 'readonly', expense({ amount: 1 })), 403, 'edit');
-    needStatus(await call('DELETE', `/transactions/${lunch.id}`, 'readonly'), 403, 'delete');
-    const after = await call('GET', `/transactions/${lunch.id}`, 'user');
-    needStatus(after, 200, 'reading it afterwards');
-    need(after.data.transaction.amount === 100, 'the amount was changed');
-    return 'all three refused and the record is unchanged';
-  });
+  const after = {};
+  for (const who of Object.keys(ACCOUNTS)) after[who] = await analytics(who);
 
-  await check("2. user cannot open another user's transaction", async () => {
-    const other = await add('admin', expense({ description: `${marker} admin only` }));
-    needStatus(await call('GET', `/transactions/${other.id}`, 'admin'), 200, 'owner reading it');
-    needStatus(await call('GET', `/transactions/${other.id}`, 'user'), 404, 'user reading it');
-    return 'user got 404 for the admin transaction';
-  });
+  console.log('1. Totals increase by exactly the amounts added (seen by user)');
+  let wrong = compare(before.user, after.user);
+  report(wrong === 0, '1. exact increase', wrong ? `${wrong} numbers differ` : 'monthly, yearly and category all match');
 
-  await check('3. search, filters and pagination', async () => {
-    const expectIds = async (label, query, ids, total = ids.length) => {
-      const res = await call('GET', `/transactions?search=${marker}${query}`, 'user');
-      needStatus(res, 200, label);
-      const got = res.data.transactions.map((t) => t.id);
-      need(got.join() === ids.join(), `${label}: expected ids [${ids}], got [${got}]`);
-      need(res.data.total === total, `${label}: expected total ${total}, got ${res.data.total}`);
-    };
-    // Newest date comes first.
-    await expectIds('search', '', [pay.id, taxi.id, lunch.id]);
-    await expectIds('search word', '%20taxi', [taxi.id]);
-    await expectIds('type', '&type=income', [pay.id]);
-    await expectIds('category', `&category_id=${food}`, [lunch.id]);
-    await expectIds('date range', '&from=2001-02-01&to=2001-02-28', [taxi.id]);
-    await expectIds('page 1', '&limit=2&page=1', [pay.id, taxi.id], 3);
-    await expectIds('page 2', '&limit=2&page=2', [lunch.id], 3);
-    await expectIds('page past the end', '&limit=2&page=3', [], 3);
-    return 'search, type, category, dates and pages all matched';
-  });
+  console.log('2. INR and USD stay separate');
+  wrong = 0;
+  for (const currency of ['INR', 'USD']) {
+    const start = totals(before.user, currency);
+    const end = totals(after.user, currency);
+    for (const label of ['yearly income', 'yearly expense']) {
+      const type = label.split(' ')[1];
+      const own = AMOUNTS[currency][type];
+      const mixed = round(AMOUNTS.INR[type] + AMOUNTS.USD[type]);
+      const actual = round(end[label] - start[label]);
+      if (actual !== own) wrong++;
+      console.log(`      ${currency} ${type.padEnd(8)} increase: expected ${own} (${mixed} if mixed), actual ${actual}`);
+    }
+  }
+  for (const currency of ['EUR', 'GBP']) {
+    const same = JSON.stringify(before.user[currency]) === JSON.stringify(after.user[currency]);
+    if (!same) wrong++;
+    console.log(`      ${currency} expected no change, actual ${same ? 'no change' : 'changed'}`);
+  }
+  report(wrong === 0, '2. separate currencies', wrong ? `${wrong} numbers differ` : 'each currency only got its own amounts');
 
-  await check("4. searching ' OR 1=1 -- does not return everything", async () => {
-    const all = await call('GET', '/transactions', 'user');
-    needStatus(all, 200, 'full list');
-    const res = await call('GET', `/transactions?search=${encodeURIComponent("' OR 1=1 --")}`, 'user');
-    needStatus(res, 200, 'injection search');
-    need(all.data.total > 0, 'there is nothing to compare against');
-    need(res.data.total === 0, `returned ${res.data.total} of ${all.data.total}`);
-    return `returned 0 of ${all.data.total}`;
-  });
-
-  await check('5. USD saves as USD and unknown currency is rejected', async () => {
-    const usd = await add('user', expense({ currency: 'USD', description: `${marker} usd` }));
-    const saved = await call('GET', `/transactions/${usd.id}`, 'user');
-    needStatus(saved, 200, 'reading it back');
-    need(saved.data.transaction.currency === 'USD', `saved as ${saved.data.transaction.currency}`);
-    needStatus(await call('POST', '/transactions', 'user', expense({ currency: 'JPY' })), 400, 'adding JPY');
-    return 'USD saved, JPY got 400';
-  });
+  console.log('3. All three roles can call analytics');
+  // Reaching this point means all three calls returned 200.
+  console.log('      admin, user, read-only: expected status 200, actual 200');
+  console.log('      admin sees all data, so it should go up by the same amounts:');
+  wrong = compare(before.admin, after.admin);
+  const unchanged = JSON.stringify(before['read-only']) === JSON.stringify(after['read-only']);
+  console.log(`      read-only sees only its own data: expected no change, actual ${unchanged ? 'no change' : 'changed'}`);
+  report(wrong === 0 && unchanged, '3. all roles', wrong || !unchanged
+    ? 'all got 200, but the data each role sees is wrong'
+    : 'all got 200 with the right data');
 }
 
 try {
@@ -140,11 +154,11 @@ try {
   console.log(`FAIL  setup - ${err.cause?.code === 'ECONNREFUSED' ? 'the API is not running on port 4000' : err.message}`);
 } finally {
   let left = 0;
-  for (const id of created) {
-    const res = await call('DELETE', `/transactions/${id}`, 'admin');
+  for (const transactionId of created) {
+    const res = await call('DELETE', `/transactions/${transactionId}`, 'user');
     if (res.status !== 204) left++;
   }
-  console.log(left ? `Cleanup: ${left} test records could not be deleted (search "${marker}")`
+  console.log(left ? `Cleanup: ${left} test records could not be deleted (description "phase 5A check")`
     : `Cleanup: ${created.length} test records deleted`);
   process.exitCode = failures || left ? 1 : 0;
 }

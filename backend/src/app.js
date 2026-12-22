@@ -7,6 +7,7 @@ import authRouter from './routes/auth.js';
 import usersRouter from './routes/users.js';
 import categoriesRouter from './routes/categories.js';
 import transactionsRouter from './routes/transactions.js';
+import analyticsRouter from './routes/analytics.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export const app = express();
@@ -20,5 +21,6 @@ app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/transactions', transactionsRouter);
+app.use('/api/analytics', analyticsRouter);
 
 app.use(errorHandler);

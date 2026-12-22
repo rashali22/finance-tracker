@@ -20,11 +20,11 @@ export const adminLimiter = rateLimit({
   message: { error: 'Too many requests. Try again later.' },
 });
 
-// 100 requests per hour per logged in user. Use after requireAuth.
-export function userLimiter() {
+// Per logged in user, per hour. Use after requireAuth.
+export function userLimiter(limit = 100) {
   return rateLimit({
     windowMs: 60 * 60 * 1000,
-    limit: 100,
+    limit,
     keyGenerator: (req) => String(req.user.id),
     standardHeaders: 'draft-8',
     legacyHeaders: false,
