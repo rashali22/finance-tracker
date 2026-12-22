@@ -159,3 +159,6 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 0.25rem 0.75rem; border-bottom: 1px solid var(--border); text-align: right; }
 th:first-child { text-align: left; }
 summary { cursor: pointer; }
+
+.users { width: 100%; }
+.users th, .users td { text-align: left; }

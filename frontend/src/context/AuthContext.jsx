@@ -3,6 +3,12 @@ import { api, clearToken, getToken, onApi, setToken } from '../api.js';
 
 const AuthContext = createContext(null);
 
+// The API goes by the role inside the token, which only changes at login.
+function tokenRole() {
+  const payload = getToken().split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  return JSON.parse(atob(payload)).role;
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(getToken()));
@@ -18,7 +24,7 @@ export function AuthProvider({ children }) {
     // Restore the session after a page reload.
     if (!getToken()) return;
     api('/auth/me')
-      .then((data) => setUser(data.user))
+      .then((data) => setUser({ ...data.user, role: tokenRole() }))
       .catch(() => {}) // api() already reports the error
       .finally(() => setLoading(false));
   }, []);
