@@ -109,7 +109,7 @@ export default function Transactions() {
       </div>
 
       {!data && loading && <Loading />}
-      {data && !sorted.length && <p>No transactions found.</p>}
+      {data && !sorted.length && <p className="empty">No transactions found.</p>}
       {sorted.length > 0 && (
         <TransactionList
           transactions={sorted}

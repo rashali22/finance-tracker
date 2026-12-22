@@ -38,7 +38,7 @@ export const CategoryPie = memo(function CategoryPie({ categories, currency }) {
     return (
       <section className="panel">
         <h2>Expenses by category</h2>
-        <p>No expenses in this period.</p>
+        <p className="empty">No expenses in this period.</p>
       </section>
     );
   }

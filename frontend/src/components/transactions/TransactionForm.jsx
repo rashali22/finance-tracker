@@ -69,7 +69,7 @@ function TransactionForm({ transaction, defaultCurrency, categories, disabled, o
         <label className="wide">Description
           <input name="description" maxLength={255} value={values.description} onChange={handleChange} />
         </label>
-        <button type="submit">{transaction ? 'Save changes' : 'Add'}</button>
+        <button type="submit" className="primary">{transaction ? 'Save changes' : 'Add'}</button>
         {transaction && <button type="button" onClick={onCancel}>Cancel</button>}
       </fieldset>
     </form>

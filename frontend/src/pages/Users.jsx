@@ -71,7 +71,7 @@ export default function Users() {
                   </td>
                   <td>{new Date(u.created_at).toLocaleDateString()}</td>
                   <td>
-                    <button type="button" disabled={busy || u.id === me.id} onClick={() => remove(u)}>Delete</button>
+                    <button type="button" className="danger" disabled={busy || u.id === me.id} onClick={() => remove(u)}>Delete</button>
                   </td>
                 </tr>
               ))}

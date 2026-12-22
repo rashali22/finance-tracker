@@ -28,9 +28,9 @@ export default function Dashboard() {
   const monthly = view === 'monthly';
   const periodName = monthly ? 'Month' : 'Year';
   const stats = [
-    ['Total income', totals.income],
-    ['Total expense', totals.expense],
-    ['Net', totals.net],
+    ['Income', totals.income],
+    ['Expense', totals.expense],
+    ['Balance', totals.net],
     [`Average income per ${periodName.toLowerCase()}`, totals.averageIncome],
     [`Average expense per ${periodName.toLowerCase()}`, totals.averageExpense],
   ];
@@ -60,7 +60,7 @@ export default function Dashboard() {
       </div>
 
       {!data && loading && <Loading />}
-      {data && !hasData && <p>No {currency} transactions {monthly ? `in ${year}` : 'yet'}.</p>}
+      {data && !hasData && <p className="empty">No {currency} transactions {monthly ? `in ${year}` : 'yet'}.</p>}
       {data && hasData && (
         <>
           <section className="stats" aria-label="Summary">

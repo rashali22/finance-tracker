@@ -3,6 +3,8 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { CURRENCIES, useTheme } from '../context/ThemeContext.jsx';
 import Loading from './Loading.jsx';
+import Logo from './Logo.jsx';
+import LogoutButton from './LogoutButton.jsx';
 import ThemeButton from './ThemeButton.jsx';
 
 export default function Layout() {
@@ -12,7 +14,7 @@ export default function Layout() {
   return (
     <>
       <header className="nav">
-        <strong>Finance Tracker</strong>
+        <Logo />
         <nav>
           <NavLink to="/" end>Dashboard</NavLink>
           <NavLink to="/transactions">Transactions</NavLink>
@@ -21,13 +23,16 @@ export default function Layout() {
         <div className="nav-actions">
           <label>
             Currency
-            <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+            <select aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value)}>
               {CURRENCIES.map((code) => <option key={code}>{code}</option>)}
             </select>
           </label>
           <ThemeButton />
-          <span>{user.name} ({user.role})</span>
-          <button type="button" onClick={logout}>Log out</button>
+          <span className="who">
+            <span>Hello, User</span>
+            <span className={`badge ${user.role}`}>{user.role}</span>
+          </span>
+          <LogoutButton onConfirm={logout} />
         </div>
       </header>
       <main className="content">

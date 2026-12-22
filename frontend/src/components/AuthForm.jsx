@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Logo from './Logo.jsx';
 import ThemeButton from './ThemeButton.jsx';
 
 // The card shared by the login and register pages.
@@ -16,7 +17,8 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, childre
   }
 
   return (
-    <main className="card">
+    <main className="card auth">
+      <Logo />
       <h1>{title}</h1>
       <form onSubmit={handleSubmit}>
         {fields.map(({ label, ...input }) => (
@@ -25,7 +27,7 @@ export default function AuthForm({ title, fields, submitLabel, onSubmit, childre
             <input required {...input} />
           </label>
         ))}
-        <button type="submit" disabled={busy}>{busy ? 'Please wait...' : submitLabel}</button>
+        <button type="submit" className="primary" disabled={busy}>{busy ? 'Please wait...' : submitLabel}</button>
       </form>
       {children}
       <ThemeButton />

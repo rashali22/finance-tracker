@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import CategoryIcon from '../CategoryIcon.jsx';
 import { formatMoney } from '../../utils/money.js';
 
 function Details({ transaction: t, onClose }) {
@@ -9,7 +10,7 @@ function Details({ transaction: t, onClose }) {
         <dl>
           <dt>Date</dt><dd>{t.date}</dd>
           <dt>Type</dt><dd>{t.type}</dd>
-          <dt>Category</dt><dd>{t.category}</dd>
+          <dt>Category</dt><dd><CategoryIcon name={t.category} /> {t.category}</dd>
           <dt>Amount</dt><dd>{formatMoney(t.amount, t.currency)} ({t.currency})</dd>
           <dt>Description</dt><dd>{t.description || 'None'}</dd>
           <dt>Owner (user id)</dt><dd>{t.user_id}</dd>

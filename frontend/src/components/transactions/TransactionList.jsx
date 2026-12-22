@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import { List } from 'react-window';
+import CategoryIcon from '../CategoryIcon.jsx';
 import { formatMoney } from '../../utils/money.js';
 
 const ROW_HEIGHT = 48;
@@ -12,7 +13,7 @@ const TransactionRow = memo(function TransactionRow({
   return (
     <div className="row" style={style} {...ariaAttributes}>
       <span>{t.date}</span>
-      <span>{t.category}</span>
+      <span className="category"><CategoryIcon name={t.category} />{t.category}</span>
       <span className="clip">{t.description}</span>
       <span className={`amount ${t.type}`}>
         {t.type === 'expense' ? '-' : '+'}{formatMoney(t.amount, t.currency)}
@@ -20,7 +21,7 @@ const TransactionRow = memo(function TransactionRow({
       <span className="actions">
         <button type="button" onClick={() => onView(t)}>View</button>
         <button type="button" onClick={() => onEdit(t)} disabled={!canWrite}>Edit</button>
-        <button type="button" onClick={() => onDelete(t)} disabled={!canWrite}>Delete</button>
+        <button type="button" className="danger" onClick={() => onDelete(t)} disabled={!canWrite}>Delete</button>
       </span>
     </div>
   );
