@@ -1,8 +1,34 @@
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import ApiError from './components/ApiError.jsx';
+import GuestRoute from './components/GuestRoute.jsx';
+import Layout from './components/Layout.jsx';
+import Loading from './components/Loading.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+
+// Each page is downloaded only when it is first visited.
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Register = lazy(() => import('./pages/Register.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+
 export default function App() {
   return (
-    <main>
-      <h1>Finance Tracker</h1>
-      <p>Coming soon.</p>
-    </main>
+    <>
+      <ApiError />
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Dashboard />} />
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </>
   );
 }
