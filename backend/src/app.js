@@ -5,6 +5,8 @@ import { config } from './config/env.js';
 import healthRouter from './routes/health.js';
 import authRouter from './routes/auth.js';
 import usersRouter from './routes/users.js';
+import categoriesRouter from './routes/categories.js';
+import transactionsRouter from './routes/transactions.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export const app = express();
@@ -16,5 +18,7 @@ app.use(express.json({ limit: '10kb' }));
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/categories', categoriesRouter);
+app.use('/api/transactions', transactionsRouter);
 
 app.use(errorHandler);
