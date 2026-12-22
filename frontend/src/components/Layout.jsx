@@ -15,6 +15,7 @@ export default function Layout() {
         <strong>Finance Tracker</strong>
         <nav>
           <NavLink to="/" end>Dashboard</NavLink>
+          <NavLink to="/transactions">Transactions</NavLink>
         </nav>
         <div className="nav-actions">
           <label>

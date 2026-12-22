@@ -63,6 +63,9 @@ button:disabled { opacity: 0.6; cursor: default; }
 .card form { gap: 1rem; }
 
 .alert {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -72,3 +75,56 @@ button:disabled { opacity: 0.6; cursor: default; }
   color: var(--danger-text);
 }
 .loading { text-align: center; padding: 2rem; }
+
+.nav nav { display: flex; gap: 1rem; }
+
+.panel {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.panel h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+.panel label { display: flex; flex-direction: column; gap: 0.25rem; }
+.panel fieldset, .filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+}
+.panel fieldset { margin: 0; padding: 0; border: 0; }
+.panel .wide { grid-column: span 2; }
+input:disabled, select:disabled { opacity: 0.6; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+.toolbar label, .pagination label { display: flex; align-items: center; gap: 0.4rem; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.75rem 0 1rem; }
+
+.table-scroll { overflow-x: auto; }
+.table { min-width: 760px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.row {
+  display: grid;
+  grid-template-columns: 6.5rem 7.5rem 1fr 10rem 13rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.row.head { height: 40px; border-top: 0; font-weight: 600; scrollbar-gutter: stable; overflow: hidden; }
+.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amount { text-align: right; font-variant-numeric: tabular-nums; }
+.row .amount.income { color: #16803c; }
+.row .amount.expense { color: #b42318; }
+:root[data-theme='dark'] .row .amount.income { color: #6fd68f; }
+:root[data-theme='dark'] .row .amount.expense { color: #ff9b91; }
+.actions { display: flex; gap: 0.35rem; }
+.actions button { padding: 0.25rem 0.5rem; }
+
+.totals { display: flex; flex-wrap: wrap; gap: 2rem; }
+dl { display: grid; grid-template-columns: auto auto; gap: 0.25rem 1rem; margin: 0 0 0.75rem; }
+dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.totals .code { grid-column: span 2; font-weight: 700; }
+
+.backdrop { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / 0.5); }
+.dialog { width: min(420px, 100%); margin: 0; }
