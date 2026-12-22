@@ -33,7 +33,6 @@ The backend runs on a free Render server that sleeps when idle, so the first req
 | Database | PostgreSQL on Neon, with the `pg` library (no ORM) |
 | Cache | Redis on Upstash, with `ioredis` |
 
-Plain JavaScript. No Docker.
 
 ## Setup
 
@@ -61,14 +60,6 @@ npm run dev
 
 Both `migrate` and `seed` are safe to run more than once. `seed` resets the demo passwords and roles, and adds sample data only if it is not there yet.
 
-## Deployment
-
-| Part | Host | Settings |
-|---|---|---|
-| Backend | Render web service | Root `backend`, build `npm install`, start `npm start`. Set the backend variables below, with `CORS_ORIGIN` as the Vercel address |
-| Frontend | Vercel | Root `frontend`, preset Vite. Set `VITE_API_URL` to the Render address |
-
-Do not put `/` at the end of either address.
 
 ## Environment variables
 
