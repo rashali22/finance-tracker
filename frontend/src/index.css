@@ -103,7 +103,6 @@ button:disabled, input:disabled, select:disabled { opacity: 0.55; cursor: not-al
 .nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-left: auto; }
 .nav-actions label { display: flex; align-items: center; gap: 0.4rem; }
-.who { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
 .badge {
   padding: 0.1rem 0.55rem;
   border: 1px solid var(--border);
@@ -367,7 +366,6 @@ body:has(.auth) {
   .nav-actions { width: 100%; justify-content: space-between; gap: 0.35rem; }
   .nav-actions label { font-size: 0; gap: 0; } /* the select keeps its aria-label */
   .nav-actions label select, .nav-actions > button { font-size: 0.82rem; padding-inline: 0.5rem; }
-  .who { gap: 0.3rem; font-size: 0.8rem; }
   .badge { padding-inline: 0.4rem; font-size: 0.65rem; }
   .alert { padding-inline: 0.75rem; }
   /* Full-width strips for the three totals, so large amounts stay on one line. */

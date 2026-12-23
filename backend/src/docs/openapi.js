@@ -120,7 +120,7 @@ export const openapi = {
         summary: 'Change a user\'s role',
         roles: 'admin',
         limit: ADMIN_LIMIT,
-        notes: 'Admins cannot change their own role (403). Takes effect when the user\'s current token expires.',
+        notes: 'Admins cannot change their own role (403). Applies at the user\'s next login. A demoted admin loses the user endpoints at once.',
         params: [idParam],
         body: object({ role: string({ enum: ROLES }) }),
         reply: object({ user: ref('User') }),

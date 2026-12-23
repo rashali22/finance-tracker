@@ -28,10 +28,7 @@ export default function Layout() {
             </select>
           </label>
           <ThemeButton />
-          <span className="who">
-            <span>Hello, User</span>
-            <span className={`badge ${user.role}`}>{user.role}</span>
-          </span>
+          <span className={`badge ${user.role}`}>{user.role}</span>
           <LogoutButton onConfirm={logout} />
         </div>
       </header>

@@ -3,13 +3,13 @@ import { clearAnalytics } from '../cache/cache.js';
 import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
 import { adminLimiter } from '../middleware/rateLimit.js';
-import { requireRole } from '../middleware/requireRole.js';
+import { requireCurrentAdmin, requireRole } from '../middleware/requireRole.js';
 import { httpError } from '../utils/validate.js';
 
 const router = Router();
 const ROLES = ['admin', 'user', 'read-only'];
 
-router.use(adminLimiter, requireAuth, requireRole('admin'));
+router.use(adminLimiter, requireAuth, requireRole('admin'), requireCurrentAdmin);
 
 // Reads the :id of another user. Admins cannot act on themselves.
 function otherUserId(req) {
